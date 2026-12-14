@@ -101,6 +101,18 @@
         return typeof settings.duckVolume === "number" ? settings.duckVolume : DEFAULT_DUCK_VOLUME;
     }
 
+    // Register the audio listener right away while the script runs (it is
+    // loaded at the end of <body>): Wallpaper Engine can miss a listener that
+    // is registered later from a load event. Frames are handed to the ducking
+    // logic once it has been set up.
+    let audioFrameHandler = null;
+    const hasAudioListener = typeof window.wallpaperRegisterAudioListener === "function";
+    if (hasAudioListener) {
+        window.wallpaperRegisterAudioListener(function (samples) {
+            if (audioFrameHandler) audioFrameHandler(samples);
+        });
+    }
+
     document.addEventListener("DOMContentLoaded", function () {
         const audio = document.getElementById("background-music");
         const nowPlaying = document.getElementById("now-playing");
@@ -314,7 +326,7 @@
         // listening before the music fades in, so a video that is already
         // playing is caught too. Only active inside Wallpaper Engine.
         (function setupDucking() {
-            if (typeof window.wallpaperRegisterAudioListener !== "function") return;
+            if (!hasAudioListener) return;
 
             let analyser = null;
             let bins = null;
@@ -437,7 +449,7 @@
                 lastDataAt = performance.now();
             });
 
-            window.wallpaperRegisterAudioListener(function (samples) {
+            audioFrameHandler = function (samples) {
                 const settings = window.WallpaperSettings || {};
                 const now = performance.now();
                 const dt = lastFrame ? Math.min(1, (now - lastFrame) / 1000) : 0;
@@ -563,7 +575,7 @@
                 } else {
                     quietSince = 0;
                 }
-            });
+            };
 
             log("Audio ducking active");
         })();

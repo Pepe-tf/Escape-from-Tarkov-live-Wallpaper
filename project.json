@@ -1,110 +1,137 @@
 {
-    "contentrating": "Everyone",
-    "description": "Escape from Tarkov themed live wallpaper in the style of the game's main menu: the in-game clock and date in the Bender font, drifting smoke and dust, red aviation warning lights flashing on the tower antennas like real obstruction lighting, and the Geneburn soundtrack (17 tracks) playing shuffled in the background. Music fades out when a fullscreen app opens and automatically mutes while another app plays sound (Spotify, YouTube, games), then comes back when it stops - enable Audio Recording in Wallpaper Engine for that. Everything is configurable: scheme color re-tints the whole scene, Dark/Midnight/Light theme, music volume, 12/24-hour clock, seconds, smoke intensity and the warning lights. Fully offline, no network access.",
-    "file": "index.html",
-    "general": {
-        "supportsaudioprocessing": true,
-        "properties": {
-            "schemecolor": {
-                "order": 0,
-                "text": "ui_browse_properties_scheme_color",
-                "type": "color",
-                "value": "0.518 0.694 0.847"
-            },
-            "theme": {
-                "order": 1,
-                "text": "Theme",
-                "type": "combo",
-                "value": "dark",
-                "options": [
-                    {
-                        "label": "Dark (default)",
-                        "value": "dark"
-                    },
-                    {
-                        "label": "Midnight (darker)",
-                        "value": "midnight"
-                    },
-                    {
-                        "label": "Light",
-                        "value": "light"
-                    }
-                ]
-            },
-            "musicenabled": {
-                "order": 100,
-                "text": "Enable music",
-                "type": "bool",
-                "value": true
-            },
-            "musicvolume": {
-                "order": 101,
-                "text": "Music volume",
-                "type": "slider",
-                "min": 0,
-                "max": 100,
-                "value": 5
-            },
-            "musicducking": {
-                "order": 102,
-                "text": "Mute music when other apps play sound",
-                "type": "bool",
-                "value": true
-            },
-            "duckvolume": {
-                "order": 103,
-                "text": "Music volume while other apps play sound (0 = mute)",
-                "type": "slider",
-                "min": 0,
-                "max": 100,
-                "value": 0
-            },
-            "use24hclock": {
-                "order": 104,
-                "text": "24-hour clock",
-                "type": "bool",
-                "value": true
-            },
-            "showseconds": {
-                "order": 105,
-                "text": "Show seconds",
-                "type": "bool",
-                "value": true
-            },
-            "smokeenabled": {
-                "order": 106,
-                "text": "Smoke effect",
-                "type": "bool",
-                "value": true
-            },
-            "smokeintensity": {
-                "order": 107,
-                "text": "Smoke intensity",
-                "type": "slider",
-                "min": 0,
-                "max": 100,
-                "value": 50
-            },
-            "citylights": {
-                "order": 108,
-                "text": "Building warning lights",
-                "type": "bool",
-                "value": true
-            },
-            "showdebug": {
-                "order": 109,
-                "text": "Show debug log",
-                "type": "bool",
-                "value": false
-            }
-        }
-    },
-    "preview": "preview.jpg",
-    "tags": [
-        "Game",
-        "Music",
-        "Relaxing"
-    ],
-    "title": "Escape from Tarkov - Live Wallpaper (Clock & Soundtrack)",
-    "type": "web"
+	"contentrating" : "Everyone",
+	"description" : "Escape from Tarkov themed live wallpaper in the style of the game's main menu: the in-game clock and date in the Bender font over the Tarkov cityscape, drifting smoke and dust, red aviation warning lights flashing on the tower antennas like real obstruction lighting, and the Geneburn soundtrack playing shuffled in the background.\n\n[h2]Features[/h2]\n[list]\n[*]Clock and date with the game's metal texture, 12 or 24-hour, with or without seconds\n[*]17 tracks from the Escape from Tarkov soundtrack, shuffled, with a short pause between tracks\n[*]Music fades out when a fullscreen app pauses the wallpaper and fades back in when you return to the desktop\n[*]Music mutes while another app plays sound (Spotify, YouTube, Discord, games) and comes back about 8 seconds after that app goes quiet, so a pause in a video won't bring it back\n[*]The warning lights on each tower flash together, about once every two seconds, and glow through the smoke\n[*]Scheme color re-tints the whole scene, with Dark, Midnight and Light themes\n[*]Works fully offline: every file is bundled and the wallpaper never connects to the internet\n[/list]\n\n[h2]Settings[/h2]\nIn Wallpaper Engine's properties panel:\n[list]\n[*]Scheme color and theme\n[*]Music on/off and volume (starts at 5%)\n[*]Mute music when other apps play sound, and how loud it stays while they do (0 = mute)\n[*]24-hour clock and seconds\n[*]Smoke on/off and intensity\n[*]Building warning lights\n[*]Debug log, which shows what the music player is doing\n[/list]\n\nOn the wallpaper itself:\n[list]\n[*]Click the Unheard logo in the bottom-right corner for display settings: clock format, seconds, clock size, date style and clock position. They are kept between restarts.\n[*]Hover the speaker icon in the bottom-left corner for a volume slider, or click it to mute.\n[/list]\n\n[h2]Notes[/h2]\nAuto-mute listens to your system audio through Wallpaper Engine's recording device (Settings > General > Audio). If Wallpaper Engine sends no audio data, the music plays normally without auto-mute.\n\n[h2]Credits[/h2]\nMusic by Geneburn from the Escape from Tarkov soundtrack. Escape from Tarkov and the Unheard Edition logo belong to Battlestate Games. This is a fan-made wallpaper, not affiliated with or endorsed by Battlestate Games.",
+	"file" : "index.html",
+	"general" : 
+	{
+		"properties" : 
+		{
+			"citylights" : 
+			{
+				"index" : 9,
+				"order" : 109,
+				"text" : "Building warning lights",
+				"type" : "bool",
+				"value" : true
+			},
+			"duckvolume" : 
+			{
+				"index" : 4,
+				"max" : 100,
+				"min" : 0,
+				"order" : 104,
+				"text" : "Music volume while other apps play sound (0 = mute)",
+				"type" : "slider",
+				"value" : 0
+			},
+			"musicducking" : 
+			{
+				"index" : 3,
+				"order" : 103,
+				"text" : "Mute music when other apps play sound",
+				"type" : "bool",
+				"value" : true
+			},
+			"musicenabled" : 
+			{
+				"index" : 1,
+				"order" : 101,
+				"text" : "Enable music",
+				"type" : "bool",
+				"value" : true
+			},
+			"musicvolume" : 
+			{
+				"index" : 2,
+				"max" : 100,
+				"min" : 0,
+				"order" : 102,
+				"text" : "Music volume",
+				"type" : "slider",
+				"value" : 5
+			},
+			"schemecolor" : 
+			{
+				"order" : 0,
+				"text" : "ui_browse_properties_scheme_color",
+				"type" : "color",
+				"value" : "0.518 0.694 0.847"
+			},
+			"showdebug" : 
+			{
+				"index" : 10,
+				"order" : 110,
+				"text" : "Show debug log",
+				"type" : "bool",
+				"value" : false
+			},
+			"showseconds" : 
+			{
+				"index" : 6,
+				"order" : 106,
+				"text" : "Show seconds",
+				"type" : "bool",
+				"value" : true
+			},
+			"smokeenabled" : 
+			{
+				"index" : 7,
+				"order" : 107,
+				"text" : "Smoke effect",
+				"type" : "bool",
+				"value" : true
+			},
+			"smokeintensity" : 
+			{
+				"index" : 8,
+				"max" : 100,
+				"min" : 0,
+				"order" : 108,
+				"text" : "Smoke intensity",
+				"type" : "slider",
+				"value" : 50
+			},
+			"theme" : 
+			{
+				"index" : 0,
+				"options" : 
+				[
+					{
+						"label" : "Dark (default)",
+						"value" : "dark"
+					},
+					{
+						"label" : "Midnight (darker)",
+						"value" : "midnight"
+					},
+					{
+						"label" : "Light",
+						"value" : "light"
+					}
+				],
+				"order" : 100,
+				"text" : "Theme",
+				"type" : "combo",
+				"value" : "dark"
+			},
+			"use24hclock" : 
+			{
+				"index" : 5,
+				"order" : 105,
+				"text" : "24-hour clock",
+				"type" : "bool",
+				"value" : true
+			}
+		},
+		"supportsaudioprocessing" : true
+	},
+	"preview" : "preview.jpg",
+	"ratingsex" : "none",
+	"ratingviolence" : "none",
+	"tags" : [ "Game" ],
+	"title" : "Escape from Tarkov - Live Wallpaper (Clock & Soundtrack)",
+	"type" : "web",
+	"version" : 1,
+	"workshopid" : "3856275445",
+	"workshopurl" : "steam://url/CommunityFilePage/3856275445"
 }

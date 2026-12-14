@@ -2,7 +2,7 @@
 
 A Wallpaper Engine web wallpaper styled after the Escape from Tarkov main menu: the in-game clock font over the Tarkov cityscape, drifting smoke and dust, red warning lights blinking on the tower antennas, and the Geneburn soundtrack shuffling in the background. The music gets out of the way on its own, fading when a fullscreen app opens and muting while another app plays sound.
 
-![Preview](preview.jpg)
+![Preview](preview-wide.jpg)
 
 ## Features
 
