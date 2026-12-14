@@ -132,6 +132,7 @@
 	"title" : "Escape from Tarkov - Live Wallpaper (Clock & Soundtrack)",
 	"type" : "web",
 	"version" : 1,
+	"visibility" : "public",
 	"workshopid" : "3856275445",
 	"workshopurl" : "steam://url/CommunityFilePage/3856275445"
 }
