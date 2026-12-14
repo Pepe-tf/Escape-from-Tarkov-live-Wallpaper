@@ -3,54 +3,102 @@
     <head>
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <meta name="wallpaper-engine" content="enabled" />
-        <title>Time</title>
+        <title>Escape from Tarkov - Live Wallpaper (Clock & Soundtrack)</title>
         <meta
             name="description"
-            content="Escape from Tarkov is a hardcore story-driven online shooter combining FPS, TPS, and RPG elements."
+            content="Escape from Tarkov themed live wallpaper: in-game clock and date, drifting smoke, blinking tower warning lights and the Geneburn soundtrack. Music auto-mutes when other apps play sound. Fully offline."
         />
-        <meta name="theme-color" content="#090809" />
-        <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+        <meta name="theme-color" content="#131414" />
+        <link rel="icon" href="data:," />
         <link rel="stylesheet" href="css/styles.css" />
     </head>
-    <body lang="en">
-        <div class="debug-container">
-            <div id="debug-log" class="debug-text">Debug: Initializing...</div>
-        </div>
-        <div id="smoke-canvas"></div>
-        <div id="app-eft" data-v-app="">
-            <div data-v-6d47e6d7="" data-v-ce2c53ab="" class="page-background">
-                <div data-v-ce2c53ab="" class="content-container">
-                    <div data-v-ce2c53ab="" class="status-display">
-                        <div data-v-ce2c53ab="" class="glow-effect"></div>
-                        <div data-v-ce2c53ab="" class="status-text" id="current-day" style="font-size: 50px">
-                            01 sunday 2025
-                        </div>
-                        <div data-v-ce2c53ab="" class="status-text" id="current-time">00:00:00</div>
-                    </div>
-                </div>
+    <body>
+        <main class="page-background">
+            <div class="status-display">
+                <div class="glow-effect"></div>
+                <div class="status-text status-date" id="current-date">&nbsp;</div>
+                <div class="status-text status-time" id="current-time">00:00:00</div>
             </div>
-        </div>
+        </main>
+
+        <canvas id="lights-canvas"></canvas>
+        <canvas id="smoke-canvas"></canvas>
+
         <div class="bottom-container">
-            <div id="bottom-left-text" class="bottom-text">Now Playing: Track Name</div>
+            <div id="now-playing" class="bottom-text">Now Playing | ...</div>
             <div class="volume-controls">
-                <div class="volume-icon" id="volume-icon">
+                <div class="volume-icon" id="volume-icon" title="Mute / unmute">
                     <svg viewBox="0 0 24 24" fill="currentColor">
                         <path
                             d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z"
                         />
                     </svg>
                 </div>
-                <input type="range" class="volume-slider" id="volume-slider" min="0" max="100" value="50" />
-                <span class="volume-percent" id="volume-percent">50%</span>
+                <input type="range" class="volume-slider" id="volume-slider" min="0" max="100" value="5" />
+                <span class="volume-percent" id="volume-percent">5%</span>
             </div>
         </div>
-        <div class="logo-container">
-            <img src="image/unheard.png" alt="Unheard Edition" class="cultist-logo" />
+
+        <div class="settings-panel" id="settings-panel" hidden>
+            <div class="settings-heading">Display settings</div>
+            <div class="settings-row">
+                <span class="settings-label">Clock</span>
+                <div class="settings-options" data-pref="use24h">
+                    <button type="button" data-value="24">24H</button>
+                    <button type="button" data-value="12">12H</button>
+                </div>
+            </div>
+            <div class="settings-row">
+                <span class="settings-label">Seconds</span>
+                <div class="settings-options" data-pref="showSeconds">
+                    <button type="button" data-value="on">On</button>
+                    <button type="button" data-value="off">Off</button>
+                </div>
+            </div>
+            <div class="settings-row">
+                <span class="settings-label">Size</span>
+                <div class="settings-options" data-pref="clockSize">
+                    <button type="button" data-value="small">S</button>
+                    <button type="button" data-value="normal">M</button>
+                    <button type="button" data-value="large">L</button>
+                </div>
+            </div>
+            <div class="settings-row">
+                <span class="settings-label">Date</span>
+                <div class="settings-options" data-pref="dateFormat">
+                    <button type="button" data-value="full">Full</button>
+                    <button type="button" data-value="short">Short</button>
+                    <button type="button" data-value="numeric">Num</button>
+                    <button type="button" data-value="off">Off</button>
+                </div>
+            </div>
+            <div class="settings-row">
+                <span class="settings-label">Position</span>
+                <div class="settings-options" data-pref="clockPosition">
+                    <button type="button" data-value="top">Top</button>
+                    <button type="button" data-value="center">Mid</button>
+                    <button type="button" data-value="bottom">Low</button>
+                </div>
+            </div>
         </div>
-        <audio id="background-music" volume="0.5"></audio>
+
+        <div class="logo-container" id="settings-toggle" title="Display settings">
+            <img src="image/unheard.png" alt="Unheard Edition logo" class="cultist-logo" />
+        </div>
+
+        <div class="debug-container" id="debug-container" hidden>
+            <div id="debug-log" class="debug-text"></div>
+        </div>
+
+        <audio id="background-music" preload="auto"></audio>
+
         <script src="js/debug-logger.js"></script>
+        <script src="js/wallpaper.js"></script>
+        <script src="js/theme.js"></script>
+        <script src="js/settings-panel.js"></script>
         <script src="js/main.js"></script>
+        <script src="js/lights.js"></script>
+        <script src="js/smoke.js"></script>
         <script src="js/music-player.js"></script>
     </body>
 </html>
