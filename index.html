@@ -11,18 +11,41 @@
         <meta name="theme-color" content="#131414" />
         <link rel="icon" href="data:," />
         <link rel="stylesheet" href="css/styles.css" />
+        <link rel="stylesheet" href="css/scene.css" />
     </head>
     <body>
-        <main class="page-background">
-            <div class="status-display">
-                <div class="glow-effect"></div>
-                <div class="status-text status-date" id="current-date">&nbsp;</div>
-                <div class="status-text status-time" id="current-time">00:00:00</div>
-            </div>
-        </main>
+        <!-- Everything inside #scene is the picture: the night vision view
+             filters it as a whole, while the controls below stay readable. -->
+        <div id="scene">
+            <main class="page-background">
+                <div class="bg-layer bg-city" id="bg-layer"></div>
+                <!-- The game's menu scene: the background video on its screen,
+                     the props, and the menu camera's post effects. Under the
+                     clock, like the game's menu UI over its scene. -->
+                <canvas id="props-canvas"></canvas>
+                <div class="status-display">
+                    <div class="glow-effect"></div>
+                    <div class="status-text status-date" id="current-date">&nbsp;</div>
+                    <div class="status-text status-time" id="current-time">00:00:00</div>
+                </div>
+            </main>
 
-        <canvas id="lights-canvas"></canvas>
-        <canvas id="smoke-canvas"></canvas>
+            <canvas id="lights-canvas"></canvas>
+            <canvas id="sky-canvas"></canvas>
+            <canvas id="weather-canvas"></canvas>
+            <canvas id="smoke-canvas"></canvas>
+            <div class="lens-overlay" id="lens-overlay" hidden></div>
+            <!-- Its own layer, not inside .lens-overlay: the screen blend has to
+                 reach the picture underneath. -->
+            <video class="lens-grain" id="lens-grain" muted loop playsinline preload="auto" hidden></video>
+        </div>
+
+        <div class="nvg-overlay" id="nvg-overlay" hidden></div>
+        <div class="scene-curtain" id="scene-curtain"></div>
+        <div class="scene-title" id="scene-title" aria-live="polite">
+            <div class="scene-title-name" id="scene-title-name"></div>
+            <div class="scene-title-sub" id="scene-title-sub"></div>
+        </div>
 
         <div class="bottom-container">
             <div id="now-playing" class="bottom-text">Now Playing | ...</div>
@@ -40,7 +63,48 @@
         </div>
 
         <div class="settings-panel" id="settings-panel" hidden>
-            <div class="settings-heading">Display settings</div>
+            <div class="settings-heading">Scene</div>
+            <div class="settings-row">
+                <span class="settings-label">Background</span>
+                <!-- A list of our own rather than a <select>: native dropdown
+                     popups don't always show inside Wallpaper Engine. -->
+                <div class="scene-select" id="scene-select">
+                    <button
+                        type="button"
+                        class="scene-select-button"
+                        id="scene-select-button"
+                        aria-haspopup="listbox"
+                        aria-expanded="false"
+                    >
+                        <span class="scene-select-name" id="scene-picker-name">Tarkov at night</span>
+                        <span class="scene-select-arrow" aria-hidden="true"></span>
+                    </button>
+                    <ul class="scene-select-list" id="scene-select-list" role="listbox" hidden></ul>
+                </div>
+            </div>
+            <div class="settings-row">
+                <span class="settings-label">Planes</span>
+                <div class="settings-options" data-scene-pref="skyEvents">
+                    <button type="button" data-value="on">On</button>
+                    <button type="button" data-value="off">Off</button>
+                </div>
+            </div>
+            <div class="settings-row">
+                <span class="settings-label">Props</span>
+                <div class="settings-options" data-scene-pref="props">
+                    <button type="button" data-value="on">On</button>
+                    <button type="button" data-value="off">Off</button>
+                </div>
+            </div>
+            <div class="settings-row">
+                <span class="settings-label">View</span>
+                <div class="settings-options" data-scene-pref="viewMode">
+                    <button type="button" data-value="normal">Normal</button>
+                    <button type="button" data-value="nvg">Night vision</button>
+                </div>
+            </div>
+
+            <div class="settings-heading settings-heading-gap">Display settings</div>
             <div class="settings-row">
                 <span class="settings-label">Clock</span>
                 <div class="settings-options" data-pref="use24h">
@@ -53,6 +117,13 @@
                 <div class="settings-options" data-pref="showSeconds">
                     <button type="button" data-value="on">On</button>
                     <button type="button" data-value="off">Off</button>
+                </div>
+            </div>
+            <div class="settings-row">
+                <span class="settings-label">Style</span>
+                <div class="settings-options" data-pref="clockStyle">
+                    <button type="button" data-value="logo">Logo</button>
+                    <button type="button" data-value="classic">Classic</button>
                 </div>
             </div>
             <div class="settings-row">
@@ -96,8 +167,14 @@
         <script src="js/wallpaper.js"></script>
         <script src="js/theme.js"></script>
         <script src="js/settings-panel.js"></script>
+        <script src="js/backgrounds.js"></script>
+        <script src="js/scene.js"></script>
         <script src="js/main.js"></script>
         <script src="js/lights.js"></script>
+        <script src="js/sky.js"></script>
+        <script src="js/weather.js"></script>
+        <script src="props/scenes.js"></script>
+        <script src="js/props.js"></script>
         <script src="js/smoke.js"></script>
         <script src="js/music-player.js"></script>
     </body>

@@ -167,18 +167,20 @@
             }
         }
 
-        rafId = requestAnimationFrame(frame);
+        rafId = window.WallpaperFrame(frame);
     }
 
     function updateRunning() {
         const settings = window.WallpaperSettings || {};
-        const enabled = settings.cityLights !== false;
+        // The light positions belong to the night skyline photo only.
+        const sceneHasLights = !settings.scene || !!settings.scene.lights;
+        const enabled = settings.cityLights !== false && sceneHasLights;
         const shouldRun = !settings.paused && enabled;
         canvas.style.display = enabled ? "" : "none";
         if (!enabled) ctx.clearRect(0, 0, width, height);
         if (shouldRun && !running) {
             running = true;
-            if (rafId === null) rafId = requestAnimationFrame(frame);
+            if (rafId === null) rafId = window.WallpaperFrame(frame);
         } else if (!shouldRun && running) {
             running = false;
         }
@@ -187,6 +189,7 @@
     window.addEventListener("resize", resize);
     window.addEventListener("wallpaper:paused", updateRunning);
     window.addEventListener("wallpaper:properties", updateRunning);
+    window.addEventListener("wallpaper:scene", updateRunning);
 
     document.addEventListener("DOMContentLoaded", function () {
         resize();

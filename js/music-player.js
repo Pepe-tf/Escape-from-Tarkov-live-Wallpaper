@@ -1,6 +1,8 @@
 // Background music player: shuffled EFT soundtrack.
-// Volume model: audio.volume = userVolume (slider) * fadeLevel (pause fades)
-// * duckLevel (lowered while another app plays sound in Wallpaper Engine).
+// Volume model: audio.volume = volume (slider) * fade (pause, music on/off,
+// start) * mute (speaker icon) * duck (lowered while another app plays sound
+// in Wallpaper Engine). Each one is a fader that glides to its target over a
+// set time, so the music never cuts in or out.
 (function () {
     "use strict";
 
@@ -29,11 +31,15 @@
     // Fraction of user volume while another app plays sound (Spotify, YouTube,
     // a browser, a game...): 0 = fully muted until the other audio stops.
     const DEFAULT_DUCK_VOLUME = 0;
-    // Exponential fade time constants in seconds (roughly 3x tau to settle).
-    const TAU_FADE_OUT = 0.5; // ~1.5s to silence when a fullscreen app opens
-    const TAU_FADE_IN = 0.9; // ~2.5s back up, gentler than the fade out
-    const TAU_DUCK_DOWN = 0.3; // get out of the way of other audio quickly
-    const TAU_DUCK_UP = 0.8;
+    // Fade times in seconds for a full fade; a fade that starts part way takes
+    // part of the time. Fades in are gentler than fades out.
+    const FADE_TIMES = {
+        mute: { out: 1.2, in: 1.8 }, // speaker icon
+        fade: { out: 1.8, in: 3 }, // pause (fullscreen app), music on/off, start
+        duck: { out: 1.2, in: 3 }, // another app plays sound
+        volume: { out: 0.3, in: 0.3 }, // slider and Wallpaper Engine volume glide
+    };
+    const TICK_MS = 20;
 
     // Ducking detection. "sys" is Wallpaper Engine's system spectrum average
     // (0..1), "own" the average linear magnitude of our music from the
@@ -63,11 +69,66 @@
     let trackIndex = 0;
     let lastPlayedTrack = null;
     let userVolume = DEFAULT_VOLUME;
-    let fadeLevel = 1;
-    let fadeTarget = 1;
-    let duckLevel = 1;
-    let duckTarget = 1;
+    let muted = false;
     let nextTrackTimer = null;
+
+    // --- faders ----------------------------------------------------------
+    // A fader's position runs 0..1 along a loudness taper (gain = pos^3, about
+    // -18 dB at half way, like a mixing desk fader), eased at both ends. The
+    // ear hears the fade as even all the way: a fade in doesn't jump up in
+    // its first moments and a fade out doesn't hang at the end. Positions are
+    // worked out from the clock, so a slow or throttled timer only makes the
+    // steps coarser, never the fade longer.
+    const taper = (pos) => pos * pos * pos;
+    const untaper = (gain) => Math.cbrt(Math.min(1, Math.max(0, gain)));
+
+    function makeFader(name, gain) {
+        const pos = untaper(gain);
+        return { name, pos, from: pos, to: pos, start: 0, dur: 0 };
+    }
+
+    const faders = {
+        volume: makeFader("volume", DEFAULT_VOLUME),
+        fade: makeFader("fade", 0), // silent until the first track starts
+        mute: makeFader("mute", 1),
+        duck: makeFader("duck", 1),
+    };
+
+    let onFadersMoved = null; // set once the audio element exists
+
+    // Glide a fader to a gain. Asking again for the target it is already
+    // heading to changes nothing, so this is safe to call every frame.
+    function fadeTo(fader, gain) {
+        const to = untaper(gain);
+        if (fader.to === to) return;
+        const times = FADE_TIMES[fader.name];
+        const seconds = to < fader.pos ? times.out : times.in;
+        fader.from = fader.pos;
+        fader.to = to;
+        fader.start = performance.now();
+        fader.dur = seconds * Math.abs(to - fader.pos);
+        if (onFadersMoved) onFadersMoved();
+    }
+
+    // Set a fader at once, without a fade.
+    function jumpTo(fader, gain) {
+        fader.pos = fader.from = fader.to = untaper(gain);
+        fader.dur = 0;
+        if (onFadersMoved) onFadersMoved();
+    }
+
+    // Move a fader along its fade; true while it is still moving.
+    function stepFader(fader, now) {
+        if (fader.pos === fader.to) return false;
+        const t = fader.dur > 0 ? Math.min(1, (now - fader.start) / 1000 / fader.dur) : 1;
+        if (t >= 1) {
+            fader.pos = fader.to;
+            return false;
+        }
+        const eased = t * t * (3 - 2 * t);
+        fader.pos = fader.from + (fader.to - fader.from) * eased;
+        return true;
+    }
 
     const log = (msg) => window.DebugLogger && window.DebugLogger.log(msg);
     const logError = (msg) => window.DebugLogger && window.DebugLogger.error(msg);
@@ -128,61 +189,96 @@
         // --- volume handling -------------------------------------------------
 
         function applyVolume() {
-            audio.volume = Math.min(1, Math.max(0, userVolume * fadeLevel * duckLevel));
+            let gain = 1;
+            for (const key in faders) gain *= taper(faders[key].pos);
+            audio.volume = Math.min(1, Math.max(0, gain));
+        }
+
+        // The ticker runs only while a fader moves. It also pauses the music
+        // once a fade out to silence has finished.
+        let ticker = null;
+        function tick() {
+            const now = performance.now();
+            let moving = false;
+            for (const key in faders) {
+                if (stepFader(faders[key], now)) moving = true;
+            }
+            applyVolume();
+            if (faders.fade.to === 0 && faders.fade.pos === 0 && !audio.paused) {
+                audio.pause();
+                log("Fade out complete, music paused");
+            }
+            if (!moving && ticker) {
+                clearInterval(ticker);
+                ticker = null;
+            }
+        }
+        onFadersMoved = function () {
+            applyVolume();
+            if (!ticker) ticker = setInterval(tick, TICK_MS);
+        };
+
+        function store(key, value) {
+            try {
+                localStorage.setItem(key, value);
+            } catch (e) {
+                // localStorage may be unavailable in Wallpaper Engine
+            }
+        }
+
+        function read(key) {
+            try {
+                return localStorage.getItem(key);
+            } catch (e) {
+                return null;
+            }
         }
 
         function updateVolumeUi() {
             const percent = Math.round(userVolume * 100);
             if (volumeSlider) volumeSlider.value = percent;
             if (volumePercent) volumePercent.textContent = percent + "%";
-            if (volumeIcon) volumeIcon.classList.toggle("muted", audio.muted || userVolume === 0);
+            if (volumeIcon) volumeIcon.classList.toggle("muted", muted || userVolume === 0);
         }
 
-        function setUserVolume(volume, persist) {
+        // glide: fade to the new volume (slider, Wallpaper Engine); otherwise
+        // set it at once (startup, before any sound).
+        let lastAudibleVolume = DEFAULT_VOLUME; // what the speaker icon brings back from 0%
+        function setUserVolume(volume, persist, glide) {
             userVolume = Math.min(1, Math.max(0, volume));
-            applyVolume();
+            if (userVolume > 0) lastAudibleVolume = userVolume;
+            if (glide) fadeTo(faders.volume, userVolume);
+            else jumpTo(faders.volume, userVolume);
             updateVolumeUi();
-            if (persist) {
-                try {
-                    localStorage.setItem("audioVolume", String(userVolume));
-                } catch (e) {
-                    // localStorage may be unavailable in Wallpaper Engine
-                }
-            }
+            if (persist) store("audioVolume", String(userVolume));
         }
 
-        // One envelope ticker drives both fades; exponential approach gives a
-        // fast start and soft landing, like a mixer fader rather than a cut.
-        function approach(value, target, dt, tau) {
-            const next = value + (target - value) * (1 - Math.exp(-dt / tau));
-            return Math.abs(next - target) < 0.002 ? target : next;
+        function setMuted(on, instant) {
+            muted = !!on;
+            if (instant) jumpTo(faders.mute, muted ? 0 : 1);
+            else fadeTo(faders.mute, muted ? 0 : 1);
+            updateVolumeUi();
+            store("audioMuted", muted ? "1" : "0");
+            log(muted ? "Muted: fading out" : "Unmuted: fading in");
         }
 
-        setInterval(function () {
-            const dt = 0.05;
-            fadeLevel = approach(fadeLevel, fadeTarget, dt, fadeTarget < fadeLevel ? TAU_FADE_OUT : TAU_FADE_IN);
-            duckLevel = approach(duckLevel, duckTarget, dt, duckTarget < duckLevel ? TAU_DUCK_DOWN : TAU_DUCK_UP);
-            applyVolume();
-            if (fadeTarget === 0 && fadeLevel === 0 && !audio.paused) {
-                audio.pause();
-                log("Fade out complete, music paused");
-            }
-        }, 50);
+        // A volume set in Wallpaper Engine is applied when it changes, so the
+        // on-screen slider keeps its setting across restarts and other
+        // property changes, the way the background prefs work in scene.js.
+        let weVolumeSeen = parseFloat(read("audioVolumeWeSeen"));
+        function applyWallpaperEngineVolume(glide) {
+            const volume = (window.WallpaperSettings || {}).musicVolume;
+            if (typeof volume !== "number" || volume === weVolumeSeen) return;
+            weVolumeSeen = volume;
+            store("audioVolumeWeSeen", String(volume));
+            setUserVolume(volume, true, glide);
+        }
 
-        let savedVolume = null;
-        try {
-            savedVolume = parseFloat(localStorage.getItem("audioVolume"));
-        } catch (e) {
-            savedVolume = null;
-        }
-        // Wallpaper Engine may deliver user properties before DOMContentLoaded;
-        // a volume it already set wins over the saved/default one.
-        const presetVolume = (window.WallpaperSettings || {}).musicVolume;
-        if (typeof presetVolume === "number") {
-            setUserVolume(presetVolume, false);
-        } else {
-            setUserVolume(Number.isFinite(savedVolume) ? savedVolume : DEFAULT_VOLUME, false);
-        }
+        const savedVolume = parseFloat(read("audioVolume"));
+        setUserVolume(Number.isFinite(savedVolume) ? savedVolume : DEFAULT_VOLUME, false, false);
+        // Wallpaper Engine may deliver user properties before DOMContentLoaded.
+        applyWallpaperEngineVolume(false);
+        setMuted(read("audioMuted") === "1", true);
 
         // --- playback --------------------------------------------------------
 
@@ -203,11 +299,39 @@
             audio.load();
             audio.play().catch(function (e) {
                 logError(`Play failed: ${e.message}`);
-                // Autoplay can be blocked in a plain browser; retry shortly.
+                // Autoplay can be blocked in a plain browser; retry shortly,
+                // unless the music was paused or turned off meanwhile.
                 setTimeout(function () {
+                    if (faders.fade.to === 0) return;
                     audio.play().catch((err) => logError(`Retry failed: ${err.message}`));
                 }, 500);
             });
+            // The first track fades in from silence; later tracks follow on
+            // at full level (this changes nothing then).
+            fadeTo(faders.fade, 1);
+        }
+
+        // Start or continue the music and fade it in. Called on resume and
+        // when the music is turned back on; a fade out still under way turns
+        // around from where it is.
+        function resumeMusic(reason) {
+            if (audio.paused) {
+                if (audio.src) {
+                    audio.play().catch((e) => logError(`Resume failed: ${e.message}`));
+                    if (nowPlaying && lastPlayedTrack) {
+                        nowPlaying.textContent = `Now Playing | ${trackDisplayName(lastPlayedTrack)}`;
+                    }
+                } else {
+                    playCurrentTrack();
+                }
+            }
+            if (faders.fade.to !== 1) log(`${reason}: fading in`);
+            fadeTo(faders.fade, 1);
+        }
+
+        function stopMusic(reason) {
+            if (faders.fade.to !== 0) log(`${reason}: fading out`);
+            fadeTo(faders.fade, 0); // the ticker pauses the element once silent
         }
 
         function scheduleNextTrack(delay) {
@@ -231,34 +355,34 @@
         });
 
         buildPlaylist();
-        setTimeout(playCurrentTrack, 500);
+        setTimeout(function () {
+            if (!audio.src) playCurrentTrack(); // a properties event may have started it already
+        }, 500);
 
         // Introspection hook for debugging (harmless in production).
         window.__musicState = function () {
-            return { userVolume, fadeLevel, fadeTarget, duckLevel, duckTarget, volume: audio.volume };
+            const state = { userVolume, muted, volume: audio.volume, paused: audio.paused };
+            for (const key in faders) state[key] = { gain: taper(faders[key].pos), target: taper(faders[key].to) };
+            return state;
         };
 
         // --- UI controls -----------------------------------------------------
 
-        let volumeBeforeMute = userVolume;
-
         if (volumeIcon) {
             volumeIcon.addEventListener("click", function () {
-                if (audio.muted) {
-                    audio.muted = false;
-                    if (userVolume === 0) setUserVolume(volumeBeforeMute || DEFAULT_VOLUME, true);
+                if (muted || userVolume === 0) {
+                    if (userVolume === 0) setUserVolume(lastAudibleVolume, true, true);
+                    setMuted(false);
                 } else {
-                    volumeBeforeMute = userVolume;
-                    audio.muted = true;
+                    setMuted(true);
                 }
-                updateVolumeUi();
             });
         }
 
         if (volumeSlider) {
             volumeSlider.addEventListener("input", function (e) {
-                audio.muted = false;
-                setUserVolume(e.target.value / 100, true);
+                if (muted) setMuted(false);
+                setUserVolume(e.target.value / 100, true, true);
             });
         }
 
@@ -267,45 +391,24 @@
         window.addEventListener("wallpaper:paused", function () {
             const settings = window.WallpaperSettings || {};
             if (settings.paused) {
-                log("Paused: fading out");
-                fadeTarget = 0;
+                stopMusic("Paused");
             } else if (settings.musicEnabled !== false) {
-                log("Resumed: fading in");
-                if (audio.paused) {
-                    if (audio.src) {
-                        audio.play().catch((e) => logError(`Resume failed: ${e.message}`));
-                    } else {
-                        playCurrentTrack();
-                    }
-                }
-                fadeTarget = 1;
+                resumeMusic("Resumed");
             }
         });
 
         window.addEventListener("wallpaper:properties", function () {
             const settings = window.WallpaperSettings || {};
 
-            if (typeof settings.musicVolume === "number") {
-                setUserVolume(settings.musicVolume, true);
-            }
+            applyWallpaperEngineVolume(true);
 
-            if (settings.musicDucking === false) duckTarget = 1;
+            if (settings.musicDucking === false) fadeTo(faders.duck, 1);
 
             if (settings.musicEnabled === false) {
-                fadeTarget = 0;
+                stopMusic("Music off");
                 if (nowPlaying) nowPlaying.textContent = "Music off";
             } else if (!settings.paused) {
-                if (audio.paused) {
-                    if (audio.src) {
-                        audio.play().catch((e) => logError(`Resume failed: ${e.message}`));
-                        if (nowPlaying && lastPlayedTrack) {
-                            nowPlaying.textContent = `Now Playing | ${trackDisplayName(lastPlayedTrack)}`;
-                        }
-                    } else {
-                        playCurrentTrack();
-                    }
-                }
-                fadeTarget = 1;
+                resumeMusic("Music on");
             }
         });
 
@@ -384,9 +487,7 @@
             let lastDataAt = phaseSince; // for the no-data fail-safe
             let startingUp = true;
             if ((window.WallpaperSettings || {}).musicDucking !== false) {
-                duckTarget = 0;
-                duckLevel = 0;
-                applyVolume();
+                jumpTo(faders.duck, 0);
             } else {
                 phase = "idle";
             }
@@ -418,7 +519,7 @@
                 // Always fade all the way out first so we can hear what else
                 // is playing; a non-zero "lowered" level is applied once the
                 // other app is confirmed.
-                duckTarget = 0;
+                fadeTo(faders.duck, 0);
                 duckedByRatio = byRatio;
                 triggerRatio = ratio;
                 excessEndedEarly = false;
@@ -427,7 +528,7 @@
             }
 
             function unduck(now, message) {
-                duckTarget = 1;
+                fadeTo(faders.duck, 1);
                 setPhase("idle", now);
                 log(message);
             }
@@ -458,7 +559,7 @@
                 raise = 1 + (raise - 1) * Math.exp(-dt / RAISE_DECAY_S);
 
                 if (settings.musicDucking === false) {
-                    duckTarget = 1;
+                    fadeTo(faders.duck, 1);
                     if (phase !== "idle") setPhase("idle", now);
                     return;
                 }
@@ -496,7 +597,7 @@
                 const sys = sysLevel;
                 const ratio = ownSilent || ownLevel <= OWN_SILENT ? 0 : sys / ownLevel;
 
-                window.__duckDebug = { sys, own: ownLevel, ratio, baseline, raise, phase, duckTarget };
+                window.__duckDebug = { sys, own: ownLevel, ratio, baseline, raise, phase, duckTarget: taper(faders.duck.to) };
 
                 if (phase === "idle") {
                     let otherApp;
@@ -567,7 +668,7 @@
                 // Confirmed: another app is playing. Stay muted, or lowered if
                 // that is set and the baseline is known (needed to judge the
                 // system while our music is still audible).
-                duckTarget = isWarm() ? duckVolumeSetting() : 0;
+                fadeTo(faders.duck, isWarm() ? duckVolumeSetting() : 0);
                 const otherQuiet = ownSilent ? sys < SYS_QUIET : ratio < baseline * raise * CLEAR_RATIO;
                 if (otherQuiet) {
                     if (!quietSince) quietSince = now;

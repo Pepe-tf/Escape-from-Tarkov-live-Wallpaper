@@ -1,54 +1,178 @@
 {
 	"contentrating" : "Everyone",
-	"description" : "Escape from Tarkov themed live wallpaper in the style of the game's main menu: the in-game clock and date in the Bender font over the Tarkov cityscape, drifting smoke and dust, red aviation warning lights flashing on the tower antennas like real obstruction lighting, and the Geneburn soundtrack playing shuffled in the background.\n\n[h2]Features[/h2]\n[list]\n[*]Clock and date with the game's metal texture, 12 or 24-hour, with or without seconds\n[*]17 tracks from the Escape from Tarkov soundtrack, shuffled, with a short pause between tracks\n[*]Music fades out when a fullscreen app pauses the wallpaper and fades back in when you return to the desktop\n[*]Music mutes while another app plays sound (Spotify, YouTube, Discord, games) and comes back about 8 seconds after that app goes quiet, so a pause in a video won't bring it back\n[*]The warning lights on each tower flash together, about once every two seconds, and glow through the smoke\n[*]Scheme color re-tints the whole scene, with Dark, Midnight and Light themes\n[*]Works fully offline: every file is bundled and the wallpaper never connects to the internet\n[/list]\n\n[h2]Settings[/h2]\nIn Wallpaper Engine's properties panel:\n[list]\n[*]Scheme color and theme\n[*]Music on/off and volume (starts at 5%)\n[*]Mute music when other apps play sound, and how loud it stays while they do (0 = mute)\n[*]24-hour clock and seconds\n[*]Smoke on/off and intensity\n[*]Building warning lights\n[*]Debug log, which shows what the music player is doing\n[/list]\n\nOn the wallpaper itself:\n[list]\n[*]Click the Unheard logo in the bottom-right corner for display settings: clock format, seconds, clock size, date style and clock position. They are kept between restarts.\n[*]Hover the speaker icon in the bottom-left corner for a volume slider, or click it to mute.\n[/list]\n\n[h2]Notes[/h2]\nAuto-mute listens to your system audio through Wallpaper Engine's recording device (Settings > General > Audio). If Wallpaper Engine sends no audio data, the music plays normally without auto-mute.\n\n[h2]Credits[/h2]\nMusic by Geneburn from the Escape from Tarkov soundtrack. Escape from Tarkov and the Unheard Edition logo belong to Battlestate Games. This is a fan-made wallpaper, not affiliated with or endorsed by Battlestate Games.",
+	"description" : "The Escape from Tarkov main menu on your desktop. A live clock stands where the game's logo does, the game's own menu backgrounds play behind it with their 3D props hanging in front, and Geneburn's soundtrack plays shuffled in the background. The music mutes while another app plays sound and fades out when a fullscreen app opens.\n\n[h2]13 backgrounds[/h2]\n[list]\n[*]The Tarkov night skyline (default)\n[*]The four ending skylines: For Humanity, ...And Survived, To Fall in the Darkness and You Did Not Escape from Yourself\n[*]Server Room, Halloween 2026, Unheard and Cyberpunk\n[*]The older 3D menus: Factory, Woods, Labs and Miami\n[/list]\nEach game background is drawn inside its menu scene from the game files, with the prop the game hangs in front of it: the ending's dog tag on its ball chain, the Lightkeeper's amulet, the drone, the radio, the bloodied Labs keycard, Factory's light bulb, the Woods pine branch, the Labs security camera (it follows your mouse pointer) and Miami's fox mask. The props play the game's own animations, lit by the scene's lamps, with its lens flares and dust.\n\nWeather comes with the background: rain, a thunderstorm whose lightning lights up the scene, or ash with embers rising over the burning city. Pick one background, let them change every few minutes, or choose Random for a new one every 12 hours. You can also set a picture or video of your own as the background.\n\n[h2]Clock[/h2]\n[list]\n[*]Time and date in the game's Bender font, 12 or 24-hour, with or without seconds\n[*]In each game menu the clock takes the look of that menu's EFT logo: khaki in Factory, bloodied for Halloween, slanted yellow for Cyberpunk, lime with a pink rim in Miami. Classic uses the metal lettering in every menu\n[*]Three sizes, and a full, short, numeric or hidden date\n[/list]\n\n[h2]Music[/h2]\n[list]\n[*]17 tracks from the Escape from Tarkov soundtrack, shuffled, starting at 5% volume\n[*]Mutes while another app plays sound (Spotify, YouTube, Discord, games) and comes back about 8 seconds after that app goes quiet, so a short pause in a video won't bring it back\n[*]Fades out when a fullscreen app pauses the wallpaper and fades back in on the desktop\n[/list]\n\n[h2]Effects and display[/h2]\n[list]\n[*]The props use EFT's own prop and glass shaders, ported from the game's shader files, with the menu camera's color fringe, film grain and bloom\n[*]The camera slides a little when you move the mouse, as in the game's menu\n[*]Night vision view, and lens effects with the menu camera's vignette and grain\n[*]Drifting smoke and dust, planes passing overhead, and red warning lights flashing on the towers of the night skyline\n[*]Scheme color re-tints the whole scene, with Dark, Midnight and Light themes\n[*]Fits any screen: ultrawide, 16:10, 4:3 and portrait, from 720p to 4K\n[*]Works fully offline: every file is bundled and the wallpaper never connects to the internet\n[/list]\n\n[h2]Settings[/h2]\nOn the wallpaper: click the logo in the bottom-right corner for scene settings (background, planes, menu props, night vision) and clock settings (format, seconds, style, size, date and position). Hover the speaker icon in the bottom-left corner for a volume slider, or click it to mute. These choices are kept between restarts.\n\nIn Wallpaper Engine's properties: background (or your own picture or video) and how often it changes, weather intensity, planes, menu props, mouse movement, night vision, lens effects, music and auto-mute, clock format, smoke, warning lights, theme and scheme color.\n\n[h2]Setup notes[/h2]\n[list]\n[*]Auto-mute listens to your system audio through Wallpaper Engine's audio recording (Settings > General > Audio). If Wallpaper Engine sends no audio data, the music plays normally without auto-mute\n[*]Clicking the wallpaper and the mouse movement effects need mouse input enabled in Wallpaper Engine\n[*]The wallpaper keeps to the FPS limit in Wallpaper Engine (Settings > Performance). At 30 FPS it uses roughly half the CPU it needs at 144 FPS\n[/list]\n\nSource code, and how to add your own backgrounds and music: [url=https://github.com/Pepe-tf/Escape-from-Tarkov-live-Wallpaper]GitHub[/url]\n\n[h2]Credits[/h2]\nMusic by Geneburn from the Escape from Tarkov soundtrack. Menu backgrounds, menu scenes, props, shaders and film grain from Escape from Tarkov. Escape from Tarkov and the Unheard Edition logo belong to Battlestate Games. This is a fan-made wallpaper, not affiliated with or endorsed by Battlestate Games.",
 	"file" : "index.html",
 	"general" : 
 	{
 		"properties" : 
 		{
+			"background" : 
+			{
+				"index" : 1,
+				"options" : 
+				[
+					{
+						"label" : "Tarkov at night (default)",
+						"value" : "city"
+					},
+					{
+						"label" : "Random (changes every 12 hours)",
+						"value" : "random"
+					},
+					{
+						"label" : "Your own picture or video (choose the file below)",
+						"value" : "custom"
+					},
+					{
+						"label" : "For Humanity",
+						"value" : "01-for-humanity"
+					},
+					{
+						"label" : "...And Survived",
+						"value" : "02-and-survived"
+					},
+					{
+						"label" : "To Fall in the Darkness",
+						"value" : "03-to-fall-in-the-darkness"
+					},
+					{
+						"label" : "You Did Not Escape from Yourself",
+						"value" : "04-you-did-not-escape"
+					},
+					{
+						"label" : "Server Room",
+						"value" : "05-server-room"
+					},
+					{
+						"label" : "Halloween 2026",
+						"value" : "06-halloween-2026"
+					},
+					{
+						"label" : "Unheard",
+						"value" : "07-unheard"
+					},
+					{
+						"label" : "Cyberpunk",
+						"value" : "08-cyberpunk"
+					},
+					{
+						"label" : "Factory",
+						"value" : "09-factory"
+					},
+					{
+						"label" : "Woods",
+						"value" : "10-woods"
+					},
+					{
+						"label" : "Labs",
+						"value" : "11-labs"
+					},
+					{
+						"label" : "Miami",
+						"value" : "12-miami"
+					}
+				],
+				"order" : 101,
+				"text" : "Background",
+				"type" : "combo",
+				"value" : "city"
+			},
+			"bgcycle" : 
+			{
+				"index" : 2,
+				"max" : 60,
+				"min" : 0,
+				"order" : 104,
+				"text" : "Change background every N minutes (0 = off, not used with Random)",
+				"type" : "slider",
+				"value" : 0
+			},
 			"citylights" : 
 			{
-				"index" : 9,
-				"order" : 109,
-				"text" : "Building warning lights",
+				"index" : 18,
+				"order" : 142,
+				"text" : "Building warning lights (night skyline)",
 				"type" : "bool",
 				"value" : true
 			},
+			"customimage" : 
+			{
+				"condition" : "background.value == \"custom\"",
+				"index" : 20,
+				"order" : 102,
+				"text" : "Your picture (JPG, PNG, WebP or GIF)",
+				"type" : "file",
+				"value" : ""
+			},
+			"customvideo" : 
+			{
+				"condition" : "background.value == \"custom\"",
+				"fileType" : "video",
+				"index" : 21,
+				"order" : 103,
+				"text" : "Your video (WebM or OGV, plays muted on a loop)",
+				"type" : "file",
+				"value" : ""
+			},
 			"duckvolume" : 
 			{
-				"index" : 4,
+				"index" : 13,
 				"max" : 100,
 				"min" : 0,
-				"order" : 104,
+				"order" : 123,
 				"text" : "Music volume while other apps play sound (0 = mute)",
 				"type" : "slider",
 				"value" : 0
 			},
+			"lenseffects" : 
+			{
+				"index" : 9,
+				"order" : 110,
+				"text" : "Lens effects (film grain and vignette)",
+				"type" : "bool",
+				"value" : true
+			},
+			"menuprops" : 
+			{
+				"index" : 6,
+				"order" : 106,
+				"text" : "Menu props from the game (dog tag, amulet, drone, radio, keycard, bulb, branch, camera, mask)",
+				"type" : "bool",
+				"value" : true
+			},
 			"musicducking" : 
 			{
-				"index" : 3,
-				"order" : 103,
+				"index" : 12,
+				"order" : 122,
 				"text" : "Mute music when other apps play sound",
 				"type" : "bool",
 				"value" : true
 			},
 			"musicenabled" : 
 			{
-				"index" : 1,
-				"order" : 101,
+				"index" : 10,
+				"order" : 120,
 				"text" : "Enable music",
 				"type" : "bool",
 				"value" : true
 			},
 			"musicvolume" : 
 			{
-				"index" : 2,
+				"index" : 11,
 				"max" : 100,
 				"min" : 0,
-				"order" : 102,
+				"order" : 121,
 				"text" : "Music volume",
 				"type" : "slider",
 				"value" : 5
+			},
+			"parallax" : 
+			{
+				"index" : 7,
+				"order" : 108,
+				"text" : "Move with the mouse (parallax)",
+				"type" : "bool",
+				"value" : true
 			},
 			"schemecolor" : 
 			{
@@ -59,34 +183,42 @@
 			},
 			"showdebug" : 
 			{
-				"index" : 10,
-				"order" : 110,
+				"index" : 19,
+				"order" : 200,
 				"text" : "Show debug log",
 				"type" : "bool",
 				"value" : false
 			},
 			"showseconds" : 
 			{
-				"index" : 6,
-				"order" : 106,
+				"index" : 15,
+				"order" : 131,
 				"text" : "Show seconds",
+				"type" : "bool",
+				"value" : true
+			},
+			"skyevents" : 
+			{
+				"index" : 5,
+				"order" : 105,
+				"text" : "Planes passing over",
 				"type" : "bool",
 				"value" : true
 			},
 			"smokeenabled" : 
 			{
-				"index" : 7,
-				"order" : 107,
+				"index" : 16,
+				"order" : 140,
 				"text" : "Smoke effect",
 				"type" : "bool",
 				"value" : true
 			},
 			"smokeintensity" : 
 			{
-				"index" : 8,
+				"index" : 17,
 				"max" : 100,
 				"min" : 0,
-				"order" : 108,
+				"order" : 141,
 				"text" : "Smoke intensity",
 				"type" : "slider",
 				"value" : 50
@@ -116,16 +248,45 @@
 			},
 			"use24hclock" : 
 			{
-				"index" : 5,
-				"order" : 105,
+				"index" : 14,
+				"order" : 130,
 				"text" : "24-hour clock",
 				"type" : "bool",
 				"value" : true
+			},
+			"viewmode" : 
+			{
+				"index" : 8,
+				"options" : 
+				[
+					{
+						"label" : "Normal",
+						"value" : "normal"
+					},
+					{
+						"label" : "Night vision",
+						"value" : "nvg"
+					}
+				],
+				"order" : 109,
+				"text" : "View",
+				"type" : "combo",
+				"value" : "normal"
+			},
+			"weatherintensity" : 
+			{
+				"index" : 4,
+				"max" : 100,
+				"min" : 0,
+				"order" : 107,
+				"text" : "Weather intensity",
+				"type" : "slider",
+				"value" : 50
 			}
 		},
 		"supportsaudioprocessing" : true
 	},
-	"preview" : "preview.jpg",
+	"preview" : "preview.gif",
 	"ratingsex" : "none",
 	"ratingviolence" : "none",
 	"tags" : [ "Game" ],

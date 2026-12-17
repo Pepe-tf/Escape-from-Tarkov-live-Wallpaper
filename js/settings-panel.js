@@ -1,5 +1,5 @@
 // On-screen display settings, opened by clicking the logo in the bottom
-// right corner: clock format, seconds, size, date style and position.
+// right corner: clock format, seconds, style, size, date style and position.
 // Choices are saved to localStorage so they survive restarts. The 12/24h and
 // seconds options drive the same WallpaperSettings flags as the Wallpaper
 // Engine properties; whichever was changed last wins.
@@ -10,6 +10,7 @@
     const DEFAULTS = {
         use24h: "24",
         showSeconds: "on",
+        clockStyle: "logo",
         clockSize: "normal",
         dateFormat: "full",
         clockPosition: "center",
@@ -44,12 +45,16 @@
         settings.showSeconds = prefs.showSeconds === "on";
         settings.dateFormat = prefs.dateFormat;
         settings.clockSize = prefs.clockSize;
+        settings.clockStyle = prefs.clockStyle;
         settings.clockPosition = prefs.clockPosition;
 
         const display = document.querySelector(".status-display");
         if (display) {
             display.classList.toggle("size-small", prefs.clockSize === "small");
             display.classList.toggle("size-large", prefs.clockSize === "large");
+            // In a menu scene the clock takes that menu's logo look unless
+            // Classic is picked (props.js draws it there).
+            display.classList.toggle("style-classic", prefs.clockStyle === "classic");
         }
         const background = document.querySelector(".page-background");
         if (background) {
@@ -63,6 +68,8 @@
     function refreshButtons(panel) {
         for (const group of panel.querySelectorAll(".settings-options")) {
             const pref = group.getAttribute("data-pref");
+            // Scene rows (data-scene-pref) belong to scene.js.
+            if (!pref || !(pref in prefs)) continue;
             for (const button of group.querySelectorAll("button")) {
                 button.classList.toggle("active", button.getAttribute("data-value") === prefs[pref]);
             }
@@ -91,7 +98,7 @@
         panel.addEventListener("click", function (e) {
             const button = e.target.closest("button[data-value]");
             if (!button) return;
-            const group = button.closest(".settings-options");
+            const group = button.closest("[data-pref]");
             const pref = group && group.getAttribute("data-pref");
             if (!pref || !(pref in prefs)) return;
 

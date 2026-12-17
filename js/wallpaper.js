@@ -19,14 +19,71 @@
         smokeEnabled: true,
         smokeIntensity: 0.5, // 0..1
         cityLights: true,
+        // Scene. background / skyEvents / menuProps / viewMode can also be set
+        // from the on-screen panel, so scene.js owns them (it reads the raw
+        // Wallpaper Engine values from the event detail).
+        background: "city", // the background on screen: "city" (the night skyline) or an id from js/backgrounds.js
+        randomBackground: false, // "Random" is chosen: a random background, changed every 12 hours
+        bgCycleMinutes: 0, // 0 = keep the chosen background
+        weatherIntensity: 0.5, // 0..1
+        skyEvents: true, // planes passing over, as blinking lights
+        viewMode: "normal", // normal | nvg
+        lensEffects: true, // film grain and vignette
+        menuProps: true, // the game's menu prop in front of the background
+        parallax: true, // the view pans a little with the mouse
+        scene: null, // the background object on screen, set by scene.js
+        activeWeather: "none", // the weather the background on screen brings, set by scene.js
         showDebug: false,
         paused: false,
+        fps: 0, // Wallpaper Engine's frame rate limit; 0 = none (a plain browser)
     };
 
     window.WallpaperSettings = settings;
 
-    function emit(name) {
-        window.dispatchEvent(new CustomEvent(name));
+    // One animation loop for the whole page, held to Wallpaper Engine's frame
+    // rate limit. Wallpaper Engine leaves that limit to web wallpapers, so
+    // without it every canvas here would redraw at the monitor's refresh rate
+    // (144 times a second on a 144 Hz screen). Use it like
+    // requestAnimationFrame: callbacks queued before a frame all run in it,
+    // so the canvases stay in step.
+    const frameQueue = [];
+    let frameRequested = false;
+    let frameDue = 0;
+    function requestTick() {
+        frameRequested = true;
+        requestAnimationFrame(tick);
+    }
+    function tick(now) {
+        frameRequested = false;
+        if (!frameQueue.length) return;
+        const fps = settings.fps;
+        if (fps > 0) {
+            const step = 1000 / fps;
+            if (now < frameDue - 1) {
+                // Not this frame's turn yet: sleep until just before it.
+                frameRequested = true;
+                setTimeout(requestTick, Math.max(0, frameDue - now - 8));
+                return;
+            }
+            frameDue = now - frameDue > step ? now + step : frameDue + step;
+        }
+        const jobs = frameQueue.splice(0);
+        for (const job of jobs) {
+            try {
+                job(now);
+            } catch (e) {
+                console.error(e);
+            }
+        }
+    }
+    window.WallpaperFrame = function (callback) {
+        frameQueue.push(callback);
+        if (!frameRequested) requestTick();
+        return frameQueue.length; // non-null, like a requestAnimationFrame id
+    };
+
+    function emit(name, detail) {
+        window.dispatchEvent(new CustomEvent(name, { detail: detail }));
     }
 
     function applyDebugVisibility() {
@@ -35,6 +92,12 @@
     }
 
     window.wallpaperPropertyListener = {
+        // Wallpaper Engine's own settings: the frame rate limit it would
+        // give any other wallpaper (Settings > Performance > FPS).
+        applyGeneralProperties: function (props) {
+            if (props && props.fps !== undefined) settings.fps = Math.max(0, Number(props.fps) || 0);
+        },
+
         applyUserProperties: function (props) {
             if (props.theme && props.theme.value) settings.theme = String(props.theme.value);
             if (props.schemecolor && typeof props.schemecolor.value === "string") {
@@ -54,11 +117,18 @@
             if (props.smokeintensity)
                 settings.smokeIntensity = Math.min(100, Math.max(0, props.smokeintensity.value)) / 100;
             if (props.citylights) settings.cityLights = !!props.citylights.value;
+            if (props.bgcycle) settings.bgCycleMinutes = Math.min(600, Math.max(0, Number(props.bgcycle.value) || 0));
+            if (props.weatherintensity)
+                settings.weatherIntensity = Math.min(100, Math.max(0, props.weatherintensity.value)) / 100;
+            if (props.lenseffects) settings.lensEffects = !!props.lenseffects.value;
+            if (props.parallax) settings.parallax = !!props.parallax.value;
             if (props.showdebug) {
                 settings.showDebug = !!props.showdebug.value;
                 applyDebugVisibility();
             }
-            emit("wallpaper:properties");
+            // Pass the raw properties along: scene.js needs to know which
+            // scene options Wallpaper Engine actually sent.
+            emit("wallpaper:properties", props);
         },
 
         // Wallpaper Engine calls this when the wallpaper is paused/resumed

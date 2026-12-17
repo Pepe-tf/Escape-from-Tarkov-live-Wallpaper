@@ -122,7 +122,7 @@
             ctx.globalAlpha = 1;
         }
 
-        rafId = requestAnimationFrame(frame);
+        rafId = window.WallpaperFrame(frame);
     }
 
     function updateRunning() {
@@ -132,7 +132,7 @@
         if (shouldRun && !running) {
             running = true;
             lastTime = performance.now();
-            if (rafId === null) rafId = requestAnimationFrame(frame);
+            if (rafId === null) rafId = window.WallpaperFrame(frame);
         } else if (!shouldRun && running) {
             running = false;
         }

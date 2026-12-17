@@ -1,0 +1,285 @@
+/* Background scenes, weather, planes and view modes (js/scene.js and friends).
+   Kept apart from styles.css, which carries the embedded font and images. */
+
+#scene {
+    position: fixed;
+    inset: 0;
+}
+
+/* The background picture. z-index -1 inside .page-background (a stacking
+   context) puts it above that element's own background and below the clock
+   and its glow. The night skyline uses the photo styles.css points at. */
+.bg-layer {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: #131414 50% 50% / cover no-repeat;
+    overflow: hidden;
+    /* Mouse parallax (scene.js) scales and shifts this layer, the beacon
+       lights and the planes together around the screen centre. */
+    transform-origin: 50% 50%;
+    will-change: transform;
+}
+
+#lights-canvas,
+#sky-canvas {
+    transform-origin: 50% 50%;
+}
+
+.bg-layer.bg-city {
+    background-image: var(--savepage-url-12);
+}
+
+.bg-layer video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+/* Game backgrounds are often brighter than the night skyline: a soft shadow
+   keeps the clock readable on a daylight sky. On the text only: a filter on
+   .status-display would also shadow (and re-anchor) the big glow behind it. */
+.page-background.scene-custom .status-text {
+    filter: drop-shadow(0 2px 10px rgba(0, 0, 0, 0.6)) drop-shadow(0 0 2px rgba(0, 0, 0, 0.45));
+}
+
+#sky-canvas,
+#weather-canvas,
+#props-canvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+
+/* Planes only add light. */
+#sky-canvas {
+    z-index: 3;
+    mix-blend-mode: screen;
+}
+
+#weather-canvas {
+    z-index: 4;
+}
+
+/* The menu scene sits on the background layer, under the clock. */
+#props-canvas {
+    z-index: -1;
+}
+
+/* Lens: the main menu camera's vignette plus the game's own film grain
+   clip. The vignette uses the menu's values (start 0.9, end 0.4, intensity
+   0.74, black): it only darkens the corners, by about 15%. */
+.lens-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 999;
+    pointer-events: none;
+    background: radial-gradient(ellipse 50% 50% at 50% 50%, rgba(0, 0, 0, 0) 108%, rgba(0, 0, 0, 0.04) 124%, rgba(0, 0, 0, 0.15) 141.5%);
+}
+
+/* Positioned and blended as its own layer so "screen" applies against the
+   scene below. Inside another positioned element it would only blend with
+   that element's empty backdrop and darken everything instead. */
+.lens-grain {
+    position: fixed;
+    inset: 0;
+    z-index: 999;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    mix-blend-mode: screen;
+    opacity: 0.55;
+    pointer-events: none;
+}
+
+/* Night vision: the whole scene goes through a green phosphor filter. The
+   controls and the curtain live outside #scene and stay as they are. */
+body.view-nvg #scene {
+    filter: grayscale(1) brightness(2.1) contrast(1.18) sepia(1) hue-rotate(52deg) saturate(2.6) brightness(0.95);
+}
+
+body.view-nvg .lens-grain {
+    opacity: 1;
+}
+
+/* Round image tube with a soft edge. Outside the circle a radial gradient
+   keeps its last colour, so everything beyond the tube is black. */
+.nvg-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 999;
+    pointer-events: none;
+    background: radial-gradient(
+        circle 62vmin at 50% 50%,
+        rgba(0, 0, 0, 0) 0,
+        rgba(0, 0, 0, 0) 84%,
+        rgba(0, 0, 0, 0.75) 95%,
+        #000 100%
+    );
+}
+
+/* Fade to black between backgrounds. */
+.scene-curtain {
+    position: fixed;
+    inset: 0;
+    z-index: 999;
+    background: #000;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 450ms ease;
+}
+
+.scene-curtain.closed {
+    opacity: 1;
+}
+
+/* Location card shown after switching backgrounds. */
+.scene-title {
+    position: fixed;
+    top: 40px;
+    left: 48px;
+    z-index: 1000;
+    pointer-events: none;
+    font-family: Bender, serif;
+    color: #c2cdcd;
+    text-transform: uppercase;
+    opacity: 0;
+    transform: translateY(-6px);
+    transition:
+        opacity 0.7s ease,
+        transform 0.7s ease;
+}
+
+.scene-title.show {
+    opacity: 1;
+    transform: none;
+}
+
+.scene-title-name {
+    font-size: 30px;
+    letter-spacing: 7px;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.8);
+}
+
+.scene-title-sub {
+    display: inline-block;
+    margin-top: 6px;
+    padding-top: 6px;
+    border-top: 1px solid rgba(132, 177, 216, 0.55);
+    font-size: 13px;
+    letter-spacing: 3px;
+    opacity: 0.7;
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.8);
+}
+
+/* Settings panel additions. */
+.settings-panel {
+    width: 340px;
+}
+
+.settings-heading-gap {
+    margin-top: 16px;
+}
+
+/* Background dropdown. */
+.scene-select {
+    position: relative;
+}
+
+.scene-select-button {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: 210px;
+    height: 26px;
+    padding: 0 8px 0 10px;
+    background: rgba(194, 205, 205, 0.08);
+    border: 1px solid rgba(194, 205, 205, 0.25);
+    color: #c2cdcd;
+    font-family: Bender, serif;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.scene-select-button:hover,
+.scene-select-button[aria-expanded="true"] {
+    border-color: rgba(132, 177, 216, 0.7);
+}
+
+.scene-select-name {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.scene-select-arrow {
+    flex: none;
+    width: 0;
+    height: 0;
+    border-left: 4px solid transparent;
+    border-right: 4px solid transparent;
+    border-top: 5px solid #84b1d8;
+}
+
+.scene-select-button[aria-expanded="true"] .scene-select-arrow {
+    transform: rotate(180deg);
+}
+
+.scene-select-list {
+    position: absolute;
+    top: 29px;
+    right: 0;
+    z-index: 2;
+    width: 210px;
+    max-height: 300px;
+    margin: 0;
+    padding: 3px 0;
+    overflow-y: auto;
+    list-style: none;
+    background: rgba(9, 12, 14, 0.98);
+    border: 1px solid rgba(132, 177, 216, 0.45);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.6);
+}
+
+.scene-select-list li {
+    padding: 5px 10px;
+    font-size: 13px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    cursor: pointer;
+}
+
+.scene-select-list li:hover {
+    background: rgba(132, 177, 216, 0.15);
+}
+
+.scene-select-list li.active {
+    background: rgba(132, 177, 216, 0.28);
+    color: #fff;
+}
+
+/* "Random" sits above the backgrounds, set apart by a line. */
+.scene-select-list li.scene-select-random {
+    margin-bottom: 3px;
+    border-bottom: 1px solid rgba(132, 177, 216, 0.25);
+}
+
+.scene-select-list::-webkit-scrollbar {
+    width: 6px;
+}
+
+.scene-select-list::-webkit-scrollbar-thumb {
+    background: rgba(132, 177, 216, 0.4);
+}
+
+.settings-options[data-scene-pref="weather"] button {
+    padding: 3px 6px;
+}

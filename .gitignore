@@ -1,2 +1,9 @@
 .playwright-cli/
 .claude/
+__pycache__/
+
+# Files imported from a local game install. They stay on this PC and are not
+# published here; update-backgrounds.py and import-menu-props.py recreate them.
+backgrounds/
+props/
+effects/
